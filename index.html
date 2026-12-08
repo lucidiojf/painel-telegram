@@ -445,12 +445,31 @@
     }
 
     async function enviarPost(payload) {
-      const resp = await fetch(SCRIPT_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      });
-      return await resp.json();
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 15000);
+
+      try {
+        const resp = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+          signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+        const texto = await resp.text();
+        try {
+          return JSON.parse(texto);
+        } catch (e) {
+          throw new Error('Resposta inválida do servidor: ' + texto.slice(0, 120));
+        }
+      } catch (err) {
+        clearTimeout(timeoutId);
+        if (err.name === 'AbortError') {
+          throw new Error('Tempo esgotado (15s). Verifique sua conexão ou a SCRIPT_URL.');
+        }
+        throw err;
+      }
     }
 
     function lerArquivoBase64(file) {
@@ -479,7 +498,10 @@
 
     async function salvarTudo() {
       setStatus('⏳ Salvando...', false);
-      await enviarPost(dados);
+      const res = await enviarPost(dados);
+      if (res.status === 'erro') {
+        throw new Error(res.mensagem || 'Erro ao gravar na planilha');
+      }
       renderizar();
       setStatus('✅ Tudo Atualizado!', true);
     }
@@ -533,13 +555,16 @@
 
         if (syncCalendar || syncTasks) {
           setStatus('⏳ Sincronizando Agenda...', false);
-          await enviarPost({
+          const resSync = await enviarPost({
             acao: 'sync_google_eventos',
             nome: nome,
             data: data,
             syncCalendar: syncCalendar,
             syncTasks: syncTasks
           });
+          if (resSync.status === 'erro') {
+            alert('Tarefa salva no painel, mas houve aviso na Agenda: ' + resSync.mensagem);
+          }
         }
 
         document.getElementById('tarefaNome').value = '';
@@ -597,7 +622,12 @@
     async function excluirItem(tipo, id) {
       if (!confirm('Excluir este registro?')) return;
       dados[tipo] = dados[tipo].filter(item => item.id !== id);
-      await salvarTudo();
+      try {
+        await salvarTudo();
+      } catch (e) {
+        alert('Erro ao excluir: ' + e.message);
+        setStatus('❌ Erro ao excluir', false);
+      }
     }
 
     function linkificar(texto) {
