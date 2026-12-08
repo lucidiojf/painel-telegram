@@ -13,7 +13,6 @@
       --text: #0f172a;
       --muted: #475569;
       --primary: #1d4ed8;
-      --primary-hover: #1e40af;
       --success: #15803d;
       --success-bg: #dcfce7;
       --danger: #b91c1c;
@@ -32,7 +31,6 @@
       line-height: 1.45;
     }
 
-    /* Cabeçalho */
     .header {
       display: flex;
       justify-content: space-between;
@@ -44,17 +42,9 @@
       flex-wrap: wrap;
     }
 
-    .header h1 {
-      font-size: 1.25rem;
-      font-weight: 800;
-      color: var(--text);
-    }
+    .header h1 { font-size: 1.25rem; font-weight: 800; }
 
-    .status-bar {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .status-bar { display: flex; align-items: center; gap: 8px; }
 
     .badge-status {
       font-size: 0.8rem;
@@ -83,7 +73,6 @@
       font-size: 0.85rem;
     }
 
-    /* Abas de Navegação */
     .tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -109,7 +98,6 @@
       border-color: var(--primary);
     }
 
-    /* Busca e Resumo */
     .search-box {
       width: 100%;
       padding: 10px 12px;
@@ -134,7 +122,6 @@
       font-size: 1rem;
     }
 
-    /* Formulários */
     .form-card {
       background: var(--surface);
       border: 1.5px solid var(--border);
@@ -146,10 +133,18 @@
       gap: 10px;
     }
 
-    .form-row {
+    .form-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .field-group {
       display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .field-group label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
     }
 
     input[type="text"], input[type="number"], input[type="datetime-local"], textarea, select {
@@ -163,6 +158,17 @@
     }
 
     textarea { resize: vertical; min-height: 70px; }
+
+    .subtotal-preview {
+      background: #eff6ff;
+      border: 1.5px solid #bfdbfe;
+      color: var(--primary);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      text-align: right;
+    }
 
     .file-label {
       display: inline-flex;
@@ -201,12 +207,7 @@
 
     .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    /* Lista de Itens */
-    .item-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    .item-list { display: flex; flex-direction: column; gap: 10px; }
 
     .item-card {
       background: #ffffff;
@@ -262,11 +263,7 @@
       font-size: 0.82rem;
     }
 
-    .item-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
+    .item-actions { display: flex; flex-direction: column; gap: 6px; }
 
     .btn-icon {
       background: var(--surface);
@@ -304,7 +301,7 @@
   <section id="secNotas">
     <div class="form-card">
       <textarea id="notaTexto" placeholder="Escreva uma nova nota ou cole um link..."></textarea>
-      <div class="form-row" style="justify-content: space-between; align-items: center;">
+      <div class="form-row" style="justify-content: space-between;">
         <label class="file-label">
           📎 Anexar ao Google Drive
           <input type="file" id="notaArquivo" class="hidden" onchange="mostrarNomeArquivo('notaArquivo', 'notaArquivoNome')" />
@@ -332,7 +329,7 @@
         <label><input type="checkbox" id="syncCalendar" checked /> Google Calendar</label>
         <label><input type="checkbox" id="syncTasks" checked /> Google Tasks</label>
       </div>
-      <div class="form-row" style="justify-content: space-between; align-items: center;">
+      <div class="form-row" style="justify-content: space-between;">
         <label class="file-label">
           📎 Anexar ao Drive
           <input type="file" id="tarefaArquivo" class="hidden" onchange="mostrarNomeArquivo('tarefaArquivo', 'tarefaArquivoNome')" />
@@ -351,11 +348,25 @@
       <span id="totalGastos" style="color: var(--danger);">R$ 0,00</span>
     </div>
     <div class="form-card">
-      <div class="form-row">
-        <input type="text" id="despesaNome" placeholder="Descrição do gasto..." style="flex: 2;" />
-        <input type="number" step="0.01" id="despesaValor" placeholder="Valor (R$)" style="flex: 1;" />
+      <div class="field-group">
+        <label>Descrição do item</label>
+        <input type="text" id="despesaNome" placeholder="Ex.: Consulta, Material, Combustível..." />
       </div>
-      <div class="form-row" style="justify-content: space-between; align-items: center;">
+      <div class="form-row">
+        <div class="field-group" style="width: 85px;">
+          <label>Qtd</label>
+          <input type="number" step="1" min="1" id="despesaQtd" value="1" oninput="atualizarSubtotalDespesa()" />
+        </div>
+        <div class="field-group" style="flex: 1;">
+          <label>Valor Unitário (R$)</label>
+          <input type="number" step="0.01" id="despesaValor" placeholder="50,00" oninput="atualizarSubtotalDespesa()" />
+        </div>
+        <div class="field-group" style="flex: 1;">
+          <label>Total do Item</label>
+          <div id="subtotalDespesa" class="subtotal-preview">R$ 0,00</div>
+        </div>
+      </div>
+      <div class="form-row" style="justify-content: space-between;">
         <label class="file-label">
           📎 Comprovante (Drive)
           <input type="file" id="despesaArquivo" class="hidden" onchange="mostrarNomeArquivo('despesaArquivo', 'despesaArquivoNome')" />
@@ -368,12 +379,11 @@
   </section>
 
   <script>
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxf9abUN5GynVKBN_JcDn5FqdavW6OODMQlUxQKdxdy_ngkPd9qWwXTaJugyAyg9Dte/exec';
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx11_8yM-8wXGOrK8sfm85UQZk7bLkSNRE8Cqy5kA60_H7iDcTXv4SmQiGbdTSJavQ4/exec';
 
     let dados = { despesas: [], tarefas: [], notas: [] };
     let abaAtual = 'notas';
 
-    // Inicialização Telegram Mini App
     if (window.Telegram && window.Telegram.WebApp) {
       const tg = window.Telegram.WebApp;
       tg.ready();
@@ -400,7 +410,13 @@
       document.getElementById(spanId).textContent = file ? file.name : '';
     }
 
-    // Leitura via JSONP para evitar bloqueios de CORS
+    function atualizarSubtotalDespesa() {
+      const qtd = parseFloat(document.getElementById('despesaQtd').value) || 1;
+      const unit = parseFloat(document.getElementById('despesaValor').value) || 0;
+      const total = qtd * unit;
+      document.getElementById('subtotalDespesa').textContent = total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
     function carregarDados() {
       setStatus('⏳ Carregando...', false);
       const callbackName = 'cb_' + Date.now();
@@ -467,8 +483,6 @@
       renderizar();
       setStatus('✅ Tudo Atualizado!', true);
     }
-
-    // ================= AÇÕES DE ADIÇÃO =================
 
     async function adicionarNota() {
       const texto = document.getElementById('notaTexto').value.trim();
@@ -542,9 +556,15 @@
     }
 
     async function adicionarDespesa() {
-      const nome = document.getElementById('despesaNome').value.trim();
-      const valor = parseFloat(document.getElementById('despesaValor').value) || 0;
-      if (!nome && valor <= 0) return;
+      const nomeBase = document.getElementById('despesaNome').value.trim() || 'Despesa';
+      const qtd = parseFloat(document.getElementById('despesaQtd').value) || 1;
+      const unit = parseFloat(document.getElementById('despesaValor').value) || 0;
+      const total = Number((qtd * unit).toFixed(2));
+      if (total <= 0) return;
+
+      const nomeFinal = qtd > 1
+        ? `${qtd}x ${nomeBase} (R$ ${unit.toFixed(2).replace('.', ',')} cada)`
+        : nomeBase;
 
       const btn = document.getElementById('btnSalvarDespesa');
       btn.disabled = true;
@@ -552,13 +572,17 @@
         const anexo = await uploadSeHouverArquivo('despesaArquivo');
         dados.despesas.unshift({
           id: Date.now(),
-          nome: nome || 'Despesa',
-          valor: valor,
+          nome: nomeFinal,
+          qtd: qtd,
+          unitario: unit,
+          valor: total,
           anexo: anexo
         });
 
         document.getElementById('despesaNome').value = '';
+        document.getElementById('despesaQtd').value = '1';
         document.getElementById('despesaValor').value = '';
+        atualizarSubtotalDespesa();
         document.getElementById('despesaArquivo').value = '';
         document.getElementById('despesaArquivoNome').textContent = '';
         await salvarTudo();
@@ -569,8 +593,6 @@
         btn.disabled = false;
       }
     }
-
-    // ================= EXCLUSÃO E EDIÇÃO =================
 
     async function excluirItem(tipo, id) {
       if (!confirm('Excluir este registro?')) return;
@@ -589,7 +611,6 @@
     function renderizar() {
       const termo = document.getElementById('campoBusca').value.toLowerCase().trim();
 
-      // Notas
       const notasFilt = dados.notas.filter(n => (n.texto || '').toLowerCase().includes(termo));
       document.getElementById('countNotas').textContent = dados.notas.length;
       document.getElementById('listaNotas').innerHTML = notasFilt.map(n => `
@@ -603,7 +624,6 @@
         </div>
       `).join('');
 
-      // Tarefas
       const tarefasFilt = dados.tarefas.filter(t => (t.nome || '').toLowerCase().includes(termo));
       document.getElementById('countTarefas').textContent = dados.tarefas.length;
       document.getElementById('listaTarefas').innerHTML = tarefasFilt.map(t => `
@@ -621,7 +641,6 @@
         </div>
       `).join('');
 
-      // Despesas
       const despesasFilt = dados.despesas.filter(d => (d.nome || '').toLowerCase().includes(termo));
       document.getElementById('countDespesas').textContent = dados.despesas.length;
       const soma = despesasFilt.reduce((acc, item) => acc + (Number(item.valor) || 0), 0);
