@@ -95,7 +95,7 @@
     <input type="text" id="filtro-geral" class="search-box" placeholder="🔍 Filtrar notas, tarefas ou gastos..." oninput="renderizarTudo()">
 
     <!-- INPUT OCULTO PARA UPLOAD NO GOOGLE DRIVE -->
-    <input type="file" id="input-gdrive" style="display: none;" onchange="uploadArquivoDrive(event)">
+    <input type="file" id="input-gdrive" style="opacity: 0; position: absolute; width: 1px; height: 1px; z-index: -1;" onchange="uploadArquivoDrive(event)">
 
     <!-- 1. SEÇÃO NOTAS -->
     <div id="section-notas" class="card">
@@ -403,7 +403,6 @@ async function persistirDados() {
 function acessarUploadDrive(destino) {
     destinoUploadAtual = destino;
     const input = document.getElementById('input-gdrive');
-    input.value = '';
     input.click();
 }
 
