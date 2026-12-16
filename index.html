@@ -1,698 +1,659 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Painel Geral</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <style>
-    :root {
-      --bg: #ffffff;
-      --surface: #f8fafc;
-      --border: #cbd5e1;
-      --text: #0f172a;
-      --muted: #475569;
-      --primary: #1d4ed8;
-      --success: #15803d;
-      --success-bg: #dcfce7;
-      --danger: #b91c1c;
-      --danger-bg: #fee2e2;
-      --warn: #b45309;
-      --warn-bg: #fef3c7;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Geral</title>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background: #f8fafc; color: #1e293b; padding: 12px; }
+        .container { max-width: 650px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+        /* BARRA SUPERIOR */
+        .header-bar { display: flex; justify-content: space-between; align-items: center; background: #ffffff; border: 1px solid #cbd5e1; padding: 10px 12px; border-radius: 10px; box-shadow: 0 1px 2px rgba(0,0,0,0.03); }
+        .header-title { font-size: 17px; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 6px; }
+        .header-actions { display: flex; align-items: center; gap: 8px; }
+        .status-badge { background: #ecfdf5; border: 1px solid #10b981; color: #065f46; font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 20px; }
+        .btn-sync { background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; padding: 5px 10px; border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer; }
+        .btn-sync:active { background: #e2e8f0; }
 
-    body {
-      background-color: var(--bg);
-      color: var(--text);
-      padding: 12px;
-      padding-bottom: 80px;
-      line-height: 1.45;
-    }
+        /* ABAS */
+        .tabs { display: flex; gap: 6px; }
+        .tab-btn { flex: 1; padding: 10px 6px; border: 1px solid #cbd5e1; background: #ffffff; font-size: 13px; font-weight: 700; color: #334155; border-radius: 10px; cursor: pointer; transition: 0.15s; }
+        .tab-btn.active { background: #1d4ed8; color: #ffffff; border-color: #1d4ed8; box-shadow: 0 2px 4px rgba(29, 78, 216, 0.25); }
 
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding-bottom: 12px;
-      border-bottom: 2px solid var(--border);
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-    }
+        /* BUSCA / FILTRO */
+        .search-box { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px; background: #ffffff; outline: none; }
+        .search-box:focus { border-color: #1d4ed8; }
 
-    .header h1 { font-size: 1.25rem; font-weight: 800; }
+        /* CARTÃO PRINCIPAL */
+        .card { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.03); }
+        .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+        .input-field { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; outline: none; color: #0f172a; }
+        .input-field:focus { border-color: #1d4ed8; }
+        textarea.input-field { resize: vertical; min-height: 85px; }
 
-    .status-bar { display: flex; align-items: center; gap: 8px; }
+        /* BOTÃO ANEXAR AO GOOGLE DRIVE */
+        .btn-drive-attach { display: inline-flex; align-items: center; gap: 6px; background: #ffffff; color: #1d4ed8; border: 1.5px dashed #1d4ed8; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; margin-bottom: 10px; }
+        .btn-drive-attach:active { background: #eff6ff; }
+        .upload-feedback { font-size: 12px; font-weight: 700; margin-bottom: 8px; display: none; }
 
-    .badge-status {
-      font-size: 0.8rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--warn-bg);
-      color: var(--warn);
-      border: 1px solid #fcd34d;
-    }
+        /* BOTÃO SALVAR PRINCIPAL */
+        .btn-primary { background: #1d4ed8; color: #ffffff; border: none; padding: 12px; border-radius: 8px; font-weight: 700; font-size: 15px; cursor: pointer; width: 100%; }
+        .btn-primary:active { background: #1e40af; }
 
-    .badge-status.ok {
-      background: var(--success-bg);
-      color: var(--success);
-      border-color: #86efac;
-    }
+        /* CHECKBOXES CALENDAR / TASKS */
+        .checkbox-group { display: flex; gap: 16px; margin-bottom: 10px; font-size: 13px; color: #334155; font-weight: 600; }
+        .checkbox-item { display: flex; align-items: center; gap: 6px; cursor: pointer; }
 
-    .btn-refresh {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 0.85rem;
-    }
+        /* SANFONA DE NOTAS */
+        .nota-item { border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 8px; overflow: hidden; background: #ffffff; }
+        .nota-header { padding: 10px 12px; background: #f8fafc; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+        .nota-title { font-size: 14px; font-weight: 700; color: #1e293b; max-width: 75%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .nota-body { display: none; padding: 12px; font-size: 14px; color: #334155; line-height: 1.5; white-space: pre-wrap; word-break: break-word; border-top: 1px solid #e2e8f0; }
 
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-bottom: 14px;
-    }
+        /* LISTAS DE TAREFAS E GASTOS */
+        .list-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+        .badge { font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; }
+        .badge-baixa { background: #dcfce7; color: #15803d; }
+        .badge-media { background: #fef9c3; color: #a16207; }
+        .badge-alta { background: #fee2e2; color: #b91c1c; }
+        .total-box { background: #1d4ed8; color: #ffffff; text-align: center; padding: 10px; border-radius: 8px; font-weight: 700; font-size: 16px; margin-bottom: 12px; }
+        .link-anexo { color: #1d4ed8; text-decoration: none; font-weight: 700; font-size: 13px; display: inline-block; margin-top: 6px; }
+        .icon-btn { background: transparent; border: none; cursor: pointer; font-size: 16px; padding: 4px; }
 
-    .tab-btn {
-      padding: 10px 6px;
-      border: 1.5px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-weight: 700;
-      font-size: 0.9rem;
-      border-radius: 8px;
-      cursor: pointer;
-      text-align: center;
-    }
-
-    .tab-btn.active {
-      background: var(--primary);
-      color: #ffffff;
-      border-color: var(--primary);
-    }
-
-    .search-box {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1.5px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.95rem;
-      margin-bottom: 12px;
-      background: #ffffff;
-      color: var(--text);
-    }
-
-    .total-card {
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 14px;
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 800;
-      font-size: 1rem;
-    }
-
-    .form-card {
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .form-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-
-    .field-group {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
-    .field-group label {
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: var(--muted);
-    }
-
-    input[type="text"], input[type="number"], input[type="datetime-local"], textarea, select {
-      width: 100%;
-      padding: 9px 10px;
-      border: 1.5px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.95rem;
-      background: #ffffff;
-      color: var(--text);
-    }
-
-    textarea { resize: vertical; min-height: 70px; }
-
-    .subtotal-preview {
-      background: #eff6ff;
-      border: 1.5px solid #bfdbfe;
-      color: var(--primary);
-      padding: 8px 10px;
-      border-radius: 8px;
-      font-weight: 800;
-      font-size: 0.92rem;
-      text-align: right;
-    }
-
-    .file-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: #ffffff;
-      border: 1.5px dashed var(--primary);
-      color: var(--primary);
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .checkbox-group {
-      display: flex;
-      gap: 14px;
-      flex-wrap: wrap;
-      font-size: 0.88rem;
-      font-weight: 600;
-    }
-
-    .checkbox-group label { display: flex; align-items: center; gap: 5px; cursor: pointer; }
-
-    .btn-primary {
-      background: var(--primary);
-      color: #ffffff;
-      border: none;
-      padding: 11px;
-      border-radius: 8px;
-      font-weight: 800;
-      font-size: 0.95rem;
-      cursor: pointer;
-    }
-
-    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
-
-    .item-list { display: flex; flex-direction: column; gap: 10px; }
-
-    .item-card {
-      background: #ffffff;
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-    }
-
-    .item-content {
-      flex: 1;
-      word-break: break-word;
-      white-space: pre-wrap;
-      font-size: 0.95rem;
-    }
-
-    .item-meta {
-      margin-top: 6px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-
-    .tag {
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-weight: 700;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-    }
-
-    .tag.alta { background: var(--danger-bg); color: var(--danger); border-color: #fca5a5; }
-    .tag.media { background: var(--warn-bg); color: var(--warn); border-color: #fcd34d; }
-
-    .link-drive {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      background: #eff6ff;
-      color: var(--primary);
-      border: 1px solid #bfdbfe;
-      padding: 3px 9px;
-      border-radius: 6px;
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 0.82rem;
-    }
-
-    .item-actions { display: flex; flex-direction: column; gap: 6px; }
-
-    .btn-icon {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 6px 8px;
-      cursor: pointer;
-      font-size: 0.9rem;
-    }
-
-    .btn-icon.del { color: var(--danger); border-color: #fca5a5; background: #fff5f5; }
-
-    .hidden { display: none !important; }
-  </style>
+        /* PAINEL DE BACKUP & RESTAURAR */
+        .backup-section { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; text-align: center; }
+        .backup-btn-group { display: flex; gap: 8px; margin-top: 8px; }
+        .btn-backup { flex: 1; padding: 9px; font-size: 13px; font-weight: 700; border-radius: 8px; border: none; cursor: pointer; }
+        .btn-exp { background: #0f172a; color: white; }
+        .btn-imp { background: #475569; color: white; }
+    </style>
 </head>
 <body>
 
-  <div class="header">
-    <h1>📋 Painel Geral</h1>
-    <div class="status-bar">
-      <span id="statusBadge" class="badge-status">⏳ Carregando...</span>
-      <button class="btn-refresh" onclick="carregarDados()">Atualizar 🔄</button>
+<div class="container">
+
+    <!-- CABEÇALHO -->
+    <div class="header-bar">
+        <div class="header-title">📋 Painel Geral</div>
+        <div class="header-actions">
+            <span class="status-badge" id="sync-status">✅ Tudo Atualizado!</span>
+            <button type="button" class="btn-sync" onclick="carregarDados()">Atualizar 🔄</button>
+        </div>
     </div>
-  </div>
 
-  <div class="tabs">
-    <button class="tab-btn active" id="tabNotas" onclick="mudarAba('notas')">📌 Notas (<span id="countNotas">0</span>)</button>
-    <button class="tab-btn" id="tabTarefas" onclick="mudarAba('tarefas')">📅 Tarefas (<span id="countTarefas">0</span>)</button>
-    <button class="tab-btn" id="tabDespesas" onclick="mudarAba('despesas')">💸 Gastos (<span id="countDespesas">0</span>)</button>
-  </div>
-
-  <input type="text" id="campoBusca" class="search-box" placeholder="🔍 Filtrar notas, tarefas ou gastos..." oninput="renderizar()" />
-
-  <!-- ABA NOTAS -->
-  <section id="secNotas">
-    <div class="form-card">
-      <textarea id="notaTexto" placeholder="Escreva uma nova nota ou cole um link..."></textarea>
-      <div class="form-row" style="justify-content: space-between;">
-        <label class="file-label">
-          📎 Anexar ao Google Drive
-          <input type="file" id="notaArquivo" class="hidden" onchange="mostrarNomeArquivo('notaArquivo', 'notaArquivoNome')" />
-        </label>
-        <span id="notaArquivoNome" style="font-size: 0.82rem; color: var(--muted);"></span>
-      </div>
-      <button class="btn-primary" id="btnSalvarNota" onclick="adicionarNota()">Salvar Nota</button>
+    <!-- ABAS COM CONTADORES -->
+    <div class="tabs">
+        <button type="button" class="tab-btn active" id="tab-btn-notas" onclick="selecionarAba('notas')">📌 Notas (0)</button>
+        <button type="button" class="tab-btn" id="tab-btn-tarefas" onclick="selecionarAba('tarefas')">📅 Tarefas (0)</button>
+        <button type="button" class="tab-btn" id="tab-btn-despesas" onclick="selecionarAba('despesas')">💸 Gastos (0)</button>
     </div>
-    <div id="listaNotas" class="item-list"></div>
-  </section>
 
-  <!-- ABA TAREFAS -->
-  <section id="secTarefas" class="hidden">
-    <div class="form-card">
-      <input type="text" id="tarefaNome" placeholder="Descrição da tarefa ou compromisso..." />
-      <div class="form-row">
-        <input type="datetime-local" id="tarefaData" style="flex: 1;" />
-        <select id="tarefaPrioridade" style="width: 130px;">
-          <option value="baixa">Baixa</option>
-          <option value="media" selected>Média</option>
-          <option value="alta">Alta</option>
-        </select>
-      </div>
-      <div class="checkbox-group">
-        <label><input type="checkbox" id="syncCalendar" checked /> Google Calendar</label>
-        <label><input type="checkbox" id="syncTasks" checked /> Google Tasks</label>
-      </div>
-      <div class="form-row" style="justify-content: space-between;">
-        <label class="file-label">
-          📎 Anexar ao Drive
-          <input type="file" id="tarefaArquivo" class="hidden" onchange="mostrarNomeArquivo('tarefaArquivo', 'tarefaArquivoNome')" />
-        </label>
-        <span id="tarefaArquivoNome" style="font-size: 0.82rem; color: var(--muted);"></span>
-      </div>
-      <button class="btn-primary" id="btnSalvarTarefa" onclick="adicionarTarefa()">Adicionar Tarefa</button>
+    <!-- CAMPO DE FILTRO -->
+    <input type="text" id="filtro-geral" class="search-box" placeholder="🔍 Filtrar notas, tarefas ou gastos..." oninput="renderizarTudo()">
+
+    <!-- INPUT OCULTO PARA UPLOAD NO GOOGLE DRIVE -->
+    <input type="file" id="input-gdrive" style="display: none;" onchange="uploadArquivoDrive(event)">
+
+    <!-- 1. SEÇÃO NOTAS -->
+    <div id="section-notas" class="card">
+        <input type="hidden" id="edit-nota-id" value="">
+        <div class="form-group">
+            <textarea id="nota-texto" class="input-field" placeholder="Escreva uma nova nota ou cole um link..."></textarea>
+        </div>
+        <div class="form-group" id="box-nota-link" style="display: none;">
+            <input type="text" id="nota-link" class="input-field" placeholder="Link do anexo no Google Drive">
+        </div>
+
+        <button type="button" class="btn-drive-attach" onclick="acessarUploadDrive('notas')">📎 Anexar ao Google Drive</button>
+        <div id="status-upload-notas" class="upload-feedback"></div>
+
+        <button type="button" class="btn-primary" id="btn-salvar-nota" onclick="salvarNota()">Salvar Nota</button>
+
+        <div style="margin-top: 16px;">
+            <div id="lista-notas"></div>
+        </div>
     </div>
-    <div id="listaTarefas" class="item-list"></div>
-  </section>
 
-  <!-- ABA DESPESAS -->
-  <section id="secDespesas" class="hidden">
-    <div class="total-card">
-      <span>Total de Gastos:</span>
-      <span id="totalGastos" style="color: var(--danger);">R$ 0,00</span>
+    <!-- 2. SEÇÃO TAREFAS -->
+    <div id="section-tarefas" class="card" style="display: none;">
+        <input type="hidden" id="edit-tarefa-id" value="">
+        <div class="form-group">
+            <input type="text" id="tarefa-nome" class="input-field" placeholder="Ex: Cirurgia ou Consulta">
+        </div>
+        <div class="form-group">
+            <input type="datetime-local" id="tarefa-data" class="input-field">
+        </div>
+        <div class="form-group">
+            <select id="tarefa-prioridade" class="input-field">
+                <option value="baixa">Prioridade Baixa</option>
+                <option value="media">Prioridade Média</option>
+                <option value="alta">Prioridade Alta</option>
+            </select>
+        </div>
+        <div class="form-group" id="box-tarefa-link" style="display: none;">
+            <input type="text" id="tarefa-link" class="input-field" placeholder="Link do anexo">
+        </div>
+
+        <button type="button" class="btn-drive-attach" onclick="acessarUploadDrive('tarefas')">📎 Anexar ao Google Drive</button>
+        <div id="status-upload-tarefas" class="upload-feedback"></div>
+
+        <div class="checkbox-group">
+            <label class="checkbox-item">
+                <input type="checkbox" id="sync-calendar" checked> 📅 Google Calendar
+            </label>
+            <label class="checkbox-item">
+                <input type="checkbox" id="sync-tasks" checked> ✅ Google Tasks
+            </label>
+        </div>
+
+        <button type="button" class="btn-primary" id="btn-salvar-tarefa" onclick="salvarTarefa()">Salvar Tarefa</button>
+
+        <div style="margin-top: 16px;">
+            <div id="lista-tarefas"></div>
+        </div>
     </div>
-    <div class="form-card">
-      <div class="field-group">
-        <label>Descrição do item</label>
-        <input type="text" id="despesaNome" placeholder="Ex.: Consulta, Material, Combustível..." />
-      </div>
-      <div class="form-row">
-        <div class="field-group" style="width: 85px;">
-          <label>Qtd</label>
-          <input type="number" step="1" min="1" id="despesaQtd" value="1" oninput="atualizarSubtotalDespesa()" />
+
+    <!-- 3. SEÇÃO GASTOS -->
+    <div id="section-despesas" class="card" style="display: none;">
+        <div class="total-box" id="total-despesas">Total Local: R$ 0,00</div>
+        <input type="hidden" id="edit-despesa-id" value="">
+        <div class="form-group">
+            <input type="text" id="despesa-nome" class="input-field" placeholder="Ex: Boleto CRM">
         </div>
-        <div class="field-group" style="flex: 1;">
-          <label>Valor Unitário (R$)</label>
-          <input type="number" step="0.01" id="despesaValor" placeholder="50,00" oninput="atualizarSubtotalDespesa()" />
+        <div class="form-group">
+            <input type="number" step="0.01" id="despesa-valor" class="input-field" placeholder="Valor R$">
         </div>
-        <div class="field-group" style="flex: 1;">
-          <label>Total do Item</label>
-          <div id="subtotalDespesa" class="subtotal-preview">R$ 0,00</div>
+        <div class="form-group" id="box-despesa-link" style="display: none;">
+            <input type="text" id="despesa-link" class="input-field" placeholder="Link do Recibo">
         </div>
-      </div>
-      <div class="form-row" style="justify-content: space-between;">
-        <label class="file-label">
-          📎 Comprovante (Drive)
-          <input type="file" id="despesaArquivo" class="hidden" onchange="mostrarNomeArquivo('despesaArquivo', 'despesaArquivoNome')" />
-        </label>
-        <span id="despesaArquivoNome" style="font-size: 0.82rem; color: var(--muted);"></span>
-      </div>
-      <button class="btn-primary" id="btnSalvarDespesa" onclick="adicionarDespesa()">Registrar Gasto</button>
+
+        <button type="button" class="btn-drive-attach" onclick="acessarUploadDrive('despesas')">📎 Anexar Recibo ao Google Drive</button>
+        <div id="status-upload-despesas" class="upload-feedback"></div>
+
+        <button type="button" class="btn-primary" id="btn-salvar-despesa" onclick="salvarDespesa()">Salvar Gasto</button>
+
+        <div style="margin-top: 16px;">
+            <div id="lista-despesas"></div>
+        </div>
     </div>
-    <div id="listaDespesas" class="item-list"></div>
-  </section>
 
-  <script>
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx11_8yM-8wXGOrK8sfm85UQZk7bLkSNRE8Cqy5kA60_H7iDcTXv4SmQiGbdTSJavQ4/exec';
-
-    let dados = { despesas: [], tarefas: [], notas: [] };
-    let abaAtual = 'notas';
-
-    if (window.Telegram && window.Telegram.WebApp) {
-      const tg = window.Telegram.WebApp;
-      tg.ready();
-      tg.expand();
-    }
-
-    function setStatus(texto, ok = false) {
-      const el = document.getElementById('statusBadge');
-      el.textContent = texto;
-      el.className = ok ? 'badge-status ok' : 'badge-status';
-    }
-
-    function mudarAba(aba) {
-      abaAtual = aba;
-      ['notas', 'tarefas', 'despesas'].forEach(nome => {
-        const cap = nome.charAt(0).toUpperCase() + nome.slice(1);
-        document.getElementById('sec' + cap).classList.toggle('hidden', nome !== aba);
-        document.getElementById('tab' + cap).classList.toggle('active', nome === aba);
-      });
-    }
-
-    function mostrarNomeArquivo(inputId, spanId) {
-      const file = document.getElementById(inputId).files[0];
-      document.getElementById(spanId).textContent = file ? file.name : '';
-    }
-
-    function atualizarSubtotalDespesa() {
-      const qtd = parseFloat(document.getElementById('despesaQtd').value) || 1;
-      const unit = parseFloat(document.getElementById('despesaValor').value) || 0;
-      const total = qtd * unit;
-      document.getElementById('subtotalDespesa').textContent = total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-    }
-
-    function carregarDados() {
-      setStatus('⏳ Carregando...', false);
-      const callbackName = 'cb_' + Date.now();
-      const script = document.createElement('script');
-
-      window[callbackName] = function(res) {
-        dados = {
-          despesas: Array.isArray(res.despesas) ? res.despesas : [],
-          tarefas: Array.isArray(res.tarefas) ? res.tarefas : [],
-          notas: Array.isArray(res.notas) ? res.notas : []
-        };
-        renderizar();
-        setStatus('✅ Tudo Atualizado!', true);
-        delete window[callbackName];
-        script.remove();
-      };
-
-      script.onerror = function() {
-        setStatus('❌ Falha ao carregar', false);
-        delete window[callbackName];
-        script.remove();
-      };
-
-      script.src = `${SCRIPT_URL}?callback=${callbackName}&t=${Date.now()}`;
-      document.body.appendChild(script);
-    }
-
-    async function enviarPost(payload) {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 15000);
-
-      try {
-        const resp = await fetch(SCRIPT_URL, {
-          method: 'POST',
-          redirect: 'follow',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload),
-          signal: controller.signal
-        });
-        clearTimeout(timeoutId);
-        const texto = await resp.text();
-        try {
-          return JSON.parse(texto);
-        } catch (e) {
-          throw new Error('Resposta inválida do servidor: ' + texto.slice(0, 120));
-        }
-      } catch (err) {
-        clearTimeout(timeoutId);
-        if (err.name === 'AbortError') {
-          throw new Error('Tempo esgotado (15s). Verifique sua conexão ou a SCRIPT_URL.');
-        }
-        throw err;
-      }
-    }
-
-    function lerArquivoBase64(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result.split(',')[1]);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function uploadSeHouverArquivo(inputId) {
-      const file = document.getElementById(inputId).files[0];
-      if (!file) return '';
-      setStatus('⏳ Enviando anexo ao Drive...', false);
-      const base64 = await lerArquivoBase64(file);
-      const res = await enviarPost({
-        acao: 'upload_drive',
-        nomeArquivo: file.name,
-        mimeType: file.type || 'application/octet-stream',
-        base64: base64
-      });
-      if (res.status === 'sucesso' && res.url) return res.url;
-      throw new Error(res.mensagem || 'Erro no upload para o Drive');
-    }
-
-    async function salvarTudo() {
-      setStatus('⏳ Salvando...', false);
-      const res = await enviarPost(dados);
-      if (res.status === 'erro') {
-        throw new Error(res.mensagem || 'Erro ao gravar na planilha');
-      }
-      renderizar();
-      setStatus('✅ Tudo Atualizado!', true);
-    }
-
-    async function adicionarNota() {
-      const texto = document.getElementById('notaTexto').value.trim();
-      const temArquivo = document.getElementById('notaArquivo').files.length > 0;
-      if (!texto && !temArquivo) return;
-
-      const btn = document.getElementById('btnSalvarNota');
-      btn.disabled = true;
-      try {
-        const link = await uploadSeHouverArquivo('notaArquivo');
-        dados.notas.unshift({
-          id: Date.now(),
-          texto: texto || 'Anexo enviado pelo Painel',
-          link: link
-        });
-        document.getElementById('notaTexto').value = '';
-        document.getElementById('notaArquivo').value = '';
-        document.getElementById('notaArquivoNome').textContent = '';
-        await salvarTudo();
-      } catch (e) {
-        alert('Erro: ' + e.message);
-        setStatus('❌ Erro ao salvar', false);
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    async function adicionarTarefa() {
-      const nome = document.getElementById('tarefaNome').value.trim();
-      if (!nome) return;
-
-      const data = document.getElementById('tarefaData').value;
-      const prioridade = document.getElementById('tarefaPrioridade').value;
-      const syncCalendar = document.getElementById('syncCalendar').checked;
-      const syncTasks = document.getElementById('syncTasks').checked;
-
-      const btn = document.getElementById('btnSalvarTarefa');
-      btn.disabled = true;
-      try {
-        const anexo = await uploadSeHouverArquivo('tarefaArquivo');
-        dados.tarefas.unshift({
-          id: Date.now(),
-          nome: nome,
-          data: data,
-          prioridade: prioridade,
-          anexo: anexo
-        });
-
-        if (syncCalendar || syncTasks) {
-          setStatus('⏳ Sincronizando Agenda...', false);
-          const resSync = await enviarPost({
-            acao: 'sync_google_eventos',
-            nome: nome,
-            data: data,
-            syncCalendar: syncCalendar,
-            syncTasks: syncTasks
-          });
-          if (resSync.status === 'erro') {
-            alert('Tarefa salva no painel, mas houve aviso na Agenda: ' + resSync.mensagem);
-          }
-        }
-
-        document.getElementById('tarefaNome').value = '';
-        document.getElementById('tarefaData').value = '';
-        document.getElementById('tarefaArquivo').value = '';
-        document.getElementById('tarefaArquivoNome').textContent = '';
-        await salvarTudo();
-      } catch (e) {
-        alert('Erro: ' + e.message);
-        setStatus('❌ Erro ao salvar', false);
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    async function adicionarDespesa() {
-      const nomeBase = document.getElementById('despesaNome').value.trim() || 'Despesa';
-      const qtd = parseFloat(document.getElementById('despesaQtd').value) || 1;
-      const unit = parseFloat(document.getElementById('despesaValor').value) || 0;
-      const total = Number((qtd * unit).toFixed(2));
-      if (total <= 0) return;
-
-      const nomeFinal = qtd > 1
-        ? `${qtd}x ${nomeBase} (R$ ${unit.toFixed(2).replace('.', ',')} cada)`
-        : nomeBase;
-
-      const btn = document.getElementById('btnSalvarDespesa');
-      btn.disabled = true;
-      try {
-        const anexo = await uploadSeHouverArquivo('despesaArquivo');
-        dados.despesas.unshift({
-          id: Date.now(),
-          nome: nomeFinal,
-          qtd: qtd,
-          unitario: unit,
-          valor: total,
-          anexo: anexo
-        });
-
-        document.getElementById('despesaNome').value = '';
-        document.getElementById('despesaQtd').value = '1';
-        document.getElementById('despesaValor').value = '';
-        atualizarSubtotalDespesa();
-        document.getElementById('despesaArquivo').value = '';
-        document.getElementById('despesaArquivoNome').textContent = '';
-        await salvarTudo();
-      } catch (e) {
-        alert('Erro: ' + e.message);
-        setStatus('❌ Erro ao salvar', false);
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    async function excluirItem(tipo, id) {
-      if (!confirm('Excluir este registro?')) return;
-      dados[tipo] = dados[tipo].filter(item => item.id !== id);
-      try {
-        await salvarTudo();
-      } catch (e) {
-        alert('Erro ao excluir: ' + e.message);
-        setStatus('❌ Erro ao excluir', false);
-      }
-    }
-
-    function linkificar(texto) {
-      const escapado = String(texto || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
-      return escapado.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer" style="color: var(--primary); font-weight: 600;">$1</a>');
-    }
-
-    function renderizar() {
-      const termo = document.getElementById('campoBusca').value.toLowerCase().trim();
-
-      const notasFilt = dados.notas.filter(n => (n.texto || '').toLowerCase().includes(termo));
-      document.getElementById('countNotas').textContent = dados.notas.length;
-      document.getElementById('listaNotas').innerHTML = notasFilt.map(n => `
-        <div class="item-card">
-          <div class="item-content">${linkificar(n.texto)}
-            ${n.link ? `<div class="item-meta"><a class="link-drive" href="${n.link}" target="_blank" rel="noopener noreferrer">📎 Abrir Anexo / Link</a></div>` : ''}
-          </div>
-          <div class="item-actions">
-            <button class="btn-icon del" title="Excluir" onclick="excluirItem('notas', ${n.id})">🗑️</button>
-          </div>
+    <!-- 4. BACKUP & RESTAURAR -->
+    <div class="backup-section">
+        <span style="font-size: 13px; font-weight: 700; color: #334155;">💾 Backup & Restauração Local</span>
+        <div class="backup-btn-group">
+            <button type="button" class="btn-backup btn-exp" onclick="exportarBackup()">⬇️ Salvar Backup (JSON)</button>
+            <button type="button" class="btn-backup btn-imp" onclick="document.getElementById('import-file').click()">⬆️ Restaurar Backup</button>
+            <input type="file" id="import-file" accept=".json" style="display: none;" onchange="importarBackup(event)">
         </div>
-      `).join('');
+    </div>
 
-      const tarefasFilt = dados.tarefas.filter(t => (t.nome || '').toLowerCase().includes(termo));
-      document.getElementById('countTarefas').textContent = dados.tarefas.length;
-      document.getElementById('listaTarefas').innerHTML = tarefasFilt.map(t => `
-        <div class="item-card">
-          <div class="item-content"><strong>${linkificar(t.nome)}</strong>
-            <div class="item-meta">
-              <span class="tag ${t.prioridade || 'media'}">${(t.prioridade || 'média').toUpperCase()}</span>
-              ${t.data ? `<span>🕒 ${t.data.replace('T', ' ')}</span>` : ''}
-              ${t.anexo ? `<a class="link-drive" href="${t.anexo}" target="_blank" rel="noopener noreferrer">📎 Anexo</a>` : ''}
-            </div>
-          </div>
-          <div class="item-actions">
-            <button class="btn-icon del" title="Concluir / Excluir" onclick="excluirItem('tarefas', ${t.id})">🗑️</button>
-          </div>
-        </div>
-      `).join('');
+</div>
 
-      const despesasFilt = dados.despesas.filter(d => (d.nome || '').toLowerCase().includes(termo));
-      document.getElementById('countDespesas').textContent = dados.despesas.length;
-      const soma = despesasFilt.reduce((acc, item) => acc + (Number(item.valor) || 0), 0);
-      document.getElementById('totalGastos').textContent = soma.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+<script>
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwNU1UIq_W8m3CVCQqKXSDLGg1A4vVk_3hk4g8q02MLhmY-5jirQz6VIiSy74KsP3YN/exec';
 
-      document.getElementById('listaDespesas').innerHTML = despesasFilt.map(d => `
-        <div class="item-card">
-          <div class="item-content">
-            <strong>${linkificar(d.nome)}</strong>
-            <div class="item-meta">
-              <span class="tag alta">R$ ${(Number(d.valor) || 0).toFixed(2).replace('.', ',')}</span>
-              ${d.anexo ? `<a class="link-drive" href="${d.anexo}" target="_blank" rel="noopener noreferrer">📎 Comprovante</a>` : ''}
-            </div>
-          </div>
-          <div class="item-actions">
-            <button class="btn-icon del" title="Excluir" onclick="excluirItem('despesas', ${d.id})">🗑️</button>
-          </div>
-        </div>
-      `).join('');
-    }
+let dadosGerais = { despesas: [], tarefas: [], notas: [] };
+let abaAtual = 'notas';
+let destinoUploadAtual = 'notas';
 
+window.onload = function() {
+    renderizarTudo();
     carregarDados();
-  </script>
+};
+
+function selecionarAba(aba) {
+    abaAtual = aba;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    const btn = document.getElementById('tab-btn-' + aba);
+    if (btn) btn.classList.add('active');
+
+    document.getElementById('section-notas').style.display = aba === 'notas' ? 'block' : 'none';
+    document.getElementById('section-tarefas').style.display = aba === 'tarefas' ? 'block' : 'none';
+    document.getElementById('section-despesas').style.display = aba === 'despesas' ? 'block' : 'none';
+}
+
+function carregarDados() {
+    document.getElementById('sync-status').innerText = '⏳ Carregando...';
+    const script = document.createElement('script');
+    script.src = `${SCRIPT_URL}?callback=receberDadosGerais&t=${Date.now()}`;
+    document.body.appendChild(script);
+}
+
+function receberDadosGerais(data) {
+    try {
+        let parsed = data;
+        while (typeof parsed === 'string') {
+            parsed = JSON.parse(parsed);
+        }
+        dadosGerais.despesas = Array.isArray(parsed.despesas) ? parsed.despesas : [];
+        dadosGerais.tarefas = Array.isArray(parsed.tarefas) ? parsed.tarefas : [];
+        dadosGerais.notas = Array.isArray(parsed.notas) ? parsed.notas : [];
+        renderizarTudo();
+        document.getElementById('sync-status').innerText = '✅ Tudo Atualizado!';
+    } catch (err) {
+        console.error(err);
+        document.getElementById('sync-status').innerText = '⚠️ Erro ao ler dados';
+    }
+}
+
+function renderizarTudo() {
+    const termoFiltro = (document.getElementById('filtro-geral').value || '').toLowerCase().trim();
+
+    // Atualiza contadores nas abas
+    document.getElementById('tab-btn-notas').innerText = `📌 Notas (${dadosGerais.notas.length})`;
+    document.getElementById('tab-btn-tarefas').innerText = `📅 Tarefas (${dadosGerais.tarefas.length})`;
+    document.getElementById('tab-btn-despesas').innerText = `💸 Gastos (${dadosGerais.despesas.length})`;
+
+    // 1. RENDERIZAR NOTAS
+    const boxNotas = document.getElementById('lista-notas');
+    if (boxNotas) {
+        boxNotas.innerHTML = '';
+        const notasFiltradas = dadosGerais.notas.filter(n => 
+            String(n.texto || '').toLowerCase().includes(termoFiltro) || 
+            String(n.link || '').toLowerCase().includes(termoFiltro)
+        );
+
+        if (!notasFiltradas.length) {
+            boxNotas.innerHTML = '<p style="color:#64748b; font-size:13px; text-align:center;">Nenhuma nota encontrada.</p>';
+        } else {
+            notasFiltradas.forEach(n => {
+                const txt = String(n.texto || '');
+                const primeiraLinha = txt.split('\n')[0] || 'Nota sem título';
+
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'nota-item';
+
+                const headerDiv = document.createElement('div');
+                headerDiv.className = 'nota-header';
+                headerDiv.onclick = function() { toggleSanfona(this); };
+
+                const titleSpan = document.createElement('span');
+                titleSpan.className = 'nota-title';
+                titleSpan.innerText = '📝 ' + primeiraLinha;
+
+                const btnsDiv = document.createElement('div');
+                btnsDiv.onclick = function(e) { e.stopPropagation(); };
+                btnsDiv.innerHTML = `
+                    <button type="button" class="icon-btn" onclick="editarNota(${n.id})" title="Editar">✏️</button>
+                    <button type="button" class="icon-btn" onclick="excluirItem('notas', ${n.id})" title="Excluir">🗑️</button>
+                `;
+
+                headerDiv.appendChild(titleSpan);
+                headerDiv.appendChild(btnsDiv);
+
+                const bodyDiv = document.createElement('div');
+                bodyDiv.className = 'nota-body';
+                bodyDiv.style.display = 'none';
+                bodyDiv.innerText = txt;
+
+                if (n.link) {
+                    const linkEl = document.createElement('a');
+                    linkEl.href = n.link;
+                    linkEl.target = '_blank';
+                    linkEl.className = 'link-anexo';
+                    linkEl.innerText = '📎 Abrir Anexo no Google Drive';
+                    bodyDiv.appendChild(document.createElement('br'));
+                    bodyDiv.appendChild(linkEl);
+                }
+
+                itemDiv.appendChild(headerDiv);
+                itemDiv.appendChild(bodyDiv);
+                boxNotas.appendChild(itemDiv);
+            });
+        }
+    }
+
+    // 2. RENDERIZAR TAREFAS
+    const boxTarefas = document.getElementById('lista-tarefas');
+    if (boxTarefas) {
+        boxTarefas.innerHTML = '';
+        const tarefasFiltradas = dadosGerais.tarefas.filter(t => 
+            String(t.nome || '').toLowerCase().includes(termoFiltro)
+        );
+
+        if (!tarefasFiltradas.length) {
+            boxTarefas.innerHTML = '<p style="color:#64748b; font-size:13px; text-align:center;">Nenhuma tarefa encontrada.</p>';
+        } else {
+            tarefasFiltradas.forEach(t => {
+                let dataFmt = 'Sem data';
+                if (t.data) {
+                    const d = new Date(t.data);
+                    dataFmt = !isNaN(d.getTime()) ? d.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : String(t.data);
+                }
+                const badgeClass = `badge-${t.prioridade || 'baixa'}`;
+                const linkHtml = t.anexo ? `<br><a href="${t.anexo}" target="_blank" class="link-anexo">📎 Abrir Anexo</a>` : '';
+
+                boxTarefas.innerHTML += `
+                    <div class="list-card">
+                        <div>
+                            <strong>${t.nome || 'Tarefa'}</strong><br>
+                            <small style="color: #64748b;">📅 ${dataFmt} </small>
+                            <span class="badge ${badgeClass}">${t.prioridade || 'baixa'}</span>
+                            ${linkHtml}
+                        </div>
+                        <div>
+                            <button type="button" class="icon-btn" onclick="editarTarefa(${t.id})">✏️</button>
+                            <button type="button" class="icon-btn" onclick="excluirItem('tarefas', ${t.id})">🗑️</button>
+                        </div>
+                    </div>`;
+            });
+        }
+    }
+
+    // 3. RENDERIZAR GASTOS
+    const boxDespesas = document.getElementById('lista-despesas');
+    if (boxDespesas) {
+        boxDespesas.innerHTML = '';
+        let total = 0;
+        const despesasFiltradas = dadosGerais.despesas.filter(d => 
+            String(d.nome || '').toLowerCase().includes(termoFiltro)
+        );
+
+        if (!despesasFiltradas.length) {
+            boxDespesas.innerHTML = '<p style="color:#64748b; font-size:13px; text-align:center;">Nenhum gasto encontrado.</p>';
+        } else {
+            despesasFiltradas.forEach(d => {
+                const val = parseFloat(d.valor || 0) || 0;
+                total += val;
+                const linkHtml = d.anexo ? `<br><a href="${d.anexo}" target="_blank" class="link-anexo">📎 Ver Recibo</a>` : '';
+
+                boxDespesas.innerHTML += `
+                    <div class="list-card">
+                        <div><strong>${d.nome || 'Gasto'}</strong>${linkHtml}</div>
+                        <div style="display:flex; align-items:center; gap: 6px;">
+                            <span style="font-weight:700; color:#1d4ed8;">R$ ${val.toFixed(2)}</span>
+                            <button type="button" class="icon-btn" onclick="editarDespesa(${d.id})">✏️</button>
+                            <button type="button" class="icon-btn" onclick="excluirItem('despesas', ${d.id})">🗑️</button>
+                        </div>
+                    </div>`;
+            });
+        }
+        document.getElementById('total-despesas').innerText = `Total: R$ ${total.toFixed(2)}`;
+    }
+}
+
+function toggleSanfona(header) {
+    const body = header.nextElementSibling;
+    if (body) {
+        body.style.display = (body.style.display === 'none' || body.style.display === '') ? 'block' : 'none';
+    }
+}
+
+async function persistirDados() {
+    document.getElementById('sync-status').innerText = '⏳ Salvando...';
+    try {
+        await fetch(SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(dadosGerais)
+        });
+        document.getElementById('sync-status').innerText = '✅ Salvo!';
+    } catch (e) {
+        document.getElementById('sync-status').innerText = '⚠️ Salvo local';
+    }
+}
+
+// ==========================================
+// UPLOAD DIRETO PARA O GOOGLE DRIVE
+// ==========================================
+function acessarUploadDrive(destino) {
+    destinoUploadAtual = destino;
+    const input = document.getElementById('input-gdrive');
+    input.value = '';
+    input.click();
+}
+
+async function uploadArquivoDrive(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const statusDiv = document.getElementById(`status-upload-${destinoUploadAtual}`);
+    statusDiv.style.display = 'block';
+    statusDiv.style.color = '#1d4ed8';
+    statusDiv.innerText = `⏳ Enviando "${file.name}" para o Google Drive...`;
+
+    const reader = new FileReader();
+    reader.onload = async function() {
+        try {
+            const base64 = reader.result.split(',')[1];
+            const payload = {
+                acao: 'upload_drive',
+                nomeArquivo: `${Date.now()}_${file.name}`,
+                mimeType: file.type || 'application/octet-stream',
+                base64: base64
+            };
+
+            const resposta = await fetch(SCRIPT_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(payload)
+            });
+
+            const resData = await resposta.json();
+
+            if (resData.status === 'sucesso' && resData.url) {
+                statusDiv.style.color = '#15803d';
+                statusDiv.innerText = `✅ "${file.name}" anexado com sucesso!`;
+
+                if (destinoUploadAtual === 'notas') {
+                    document.getElementById('nota-link').value = resData.url;
+                    document.getElementById('box-nota-link').style.display = 'block';
+                    const campoNota = document.getElementById('nota-texto');
+                    if (!campoNota.value.trim()) {
+                        campoNota.value = `Anexo: ${file.name}`;
+                    }
+                } else if (destinoUploadAtual === 'tarefas') {
+                    document.getElementById('tarefa-link').value = resData.url;
+                    document.getElementById('box-tarefa-link').style.display = 'block';
+                } else if (destinoUploadAtual === 'despesas') {
+                    document.getElementById('despesa-link').value = resData.url;
+                    document.getElementById('box-despesa-link').style.display = 'block';
+                }
+            } else {
+                throw new Error(resData.mensagem || 'Falha no servidor do Google Drive.');
+            }
+        } catch (err) {
+            statusDiv.style.color = '#dc2626';
+            statusDiv.innerText = `❌ Erro no envio: ${err.message}`;
+            alert('Erro ao enviar arquivo para o Google Drive:\n' + err.message);
+        } finally {
+            event.target.value = '';
+        }
+    };
+    reader.onerror = function() {
+        statusDiv.style.color = '#dc2626';
+        statusDiv.innerText = '❌ Não foi possível ler o arquivo selecionado.';
+    };
+    reader.readAsDataURL(file);
+}
+
+// ==========================================
+// CRUD: NOTAS, TAREFAS E GASTOS
+// ==========================================
+function salvarNota() {
+    const idEdit = document.getElementById('edit-nota-id').value;
+    const texto = document.getElementById('nota-texto').value.trim();
+    const link = document.getElementById('nota-link').value.trim();
+    if (!texto && !link) return alert('Escreva uma nota ou anexe um arquivo!');
+
+    const textoFinal = texto || 'Arquivo anexado';
+
+    if (idEdit) {
+        const item = dadosGerais.notas.find(n => n.id == idEdit);
+        if (item) { item.texto = textoFinal; item.link = link; }
+        document.getElementById('edit-nota-id').value = '';
+        document.getElementById('btn-salvar-nota').innerText = 'Salvar Nota';
+    } else {
+        dadosGerais.notas.unshift({ id: Date.now(), texto: textoFinal, link });
+    }
+
+    document.getElementById('nota-texto').value = '';
+    document.getElementById('nota-link').value = '';
+    document.getElementById('box-nota-link').style.display = 'none';
+    document.getElementById('status-upload-notas').style.display = 'none';
+
+    renderizarTudo();
+    persistirDados();
+}
+
+function editarNota(id) {
+    const item = dadosGerais.notas.find(n => n.id == id);
+    if (!item) return;
+    document.getElementById('edit-nota-id').value = item.id;
+    document.getElementById('nota-texto').value = item.texto;
+    document.getElementById('nota-link').value = item.link || '';
+    document.getElementById('box-nota-link').style.display = item.link ? 'block' : 'none';
+    document.getElementById('btn-salvar-nota').innerText = 'Atualizar Nota';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function salvarTarefa() {
+    const idEdit = document.getElementById('edit-tarefa-id').value;
+    const nome = document.getElementById('tarefa-nome').value.trim();
+    const data = document.getElementById('tarefa-data').value;
+    const prioridade = document.getElementById('tarefa-prioridade').value;
+    const anexo = document.getElementById('tarefa-link').value.trim();
+    const syncCal = document.getElementById('sync-calendar').checked;
+    const syncTask = document.getElementById('sync-tasks').checked;
+
+    if (!nome) return alert('Digite o nome da tarefa!');
+
+    if (idEdit) {
+        const item = dadosGerais.tarefas.find(t => t.id == idEdit);
+        if (item) { item.nome = nome; item.data = data; item.prioridade = prioridade; item.anexo = anexo; }
+        document.getElementById('edit-tarefa-id').value = '';
+        document.getElementById('btn-salvar-tarefa').innerText = 'Salvar Tarefa';
+    } else {
+        dadosGerais.tarefas.unshift({ id: Date.now(), nome, data, prioridade, anexo });
+
+        if (syncCal || syncTask) {
+            fetch(SCRIPT_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                    acao: 'sync_google_eventos',
+                    nome: nome,
+                    data: data,
+                    syncCalendar: syncCal,
+                    syncTasks: syncTask
+                })
+            }).catch(() => {});
+        }
+    }
+
+    document.getElementById('tarefa-nome').value = '';
+    document.getElementById('tarefa-data').value = '';
+    document.getElementById('tarefa-link').value = '';
+    document.getElementById('box-tarefa-link').style.display = 'none';
+    document.getElementById('status-upload-tarefas').style.display = 'none';
+
+    renderizarTudo();
+    persistirDados();
+}
+
+function editarTarefa(id) {
+    const item = dadosGerais.tarefas.find(t => t.id == id);
+    if (!item) return;
+    document.getElementById('edit-tarefa-id').value = item.id;
+    document.getElementById('tarefa-nome').value = item.nome;
+    document.getElementById('tarefa-data').value = item.data || '';
+    document.getElementById('tarefa-prioridade').value = item.prioridade || 'baixa';
+    document.getElementById('tarefa-link').value = item.anexo || '';
+    document.getElementById('box-tarefa-link').style.display = item.anexo ? 'block' : 'none';
+    document.getElementById('btn-salvar-tarefa').innerText = 'Atualizar Tarefa';
+    selecionarAba('tarefas');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function salvarDespesa() {
+    const idEdit = document.getElementById('edit-despesa-id').value;
+    const nome = document.getElementById('despesa-nome').value.trim();
+    const valor = parseFloat(document.getElementById('despesa-valor').value) || 0;
+    const anexo = document.getElementById('despesa-link').value.trim();
+    if (!nome) return alert('Digite a descrição do gasto!');
+
+    if (idEdit) {
+        const item = dadosGerais.despesas.find(d => d.id == idEdit);
+        if (item) { item.nome = nome; item.valor = valor; item.anexo = anexo; }
+        document.getElementById('edit-despesa-id').value = '';
+        document.getElementById('btn-salvar-despesa').innerText = 'Salvar Gasto';
+    } else {
+        dadosGerais.despesas.unshift({ id: Date.now(), nome, valor, anexo });
+    }
+
+    document.getElementById('despesa-nome').value = '';
+    document.getElementById('despesa-valor').value = '';
+    document.getElementById('despesa-link').value = '';
+    document.getElementById('box-despesa-link').style.display = 'none';
+    document.getElementById('status-upload-despesas').style.display = 'none';
+
+    renderizarTudo();
+    persistirDados();
+}
+
+function editarDespesa(id) {
+    const item = dadosGerais.despesas.find(d => d.id == id);
+    if (!item) return;
+    document.getElementById('edit-despesa-id').value = item.id;
+    document.getElementById('despesa-nome').value = item.nome;
+    document.getElementById('despesa-valor').value = item.valor;
+    document.getElementById('despesa-link').value = item.anexo || '';
+    document.getElementById('box-despesa-link').style.display = item.anexo ? 'block' : 'none';
+    document.getElementById('btn-salvar-despesa').innerText = 'Atualizar Gasto';
+    selecionarAba('despesas');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function excluirItem(tipo, id) {
+    if (!confirm('Deseja excluir este item?')) return;
+    dadosGerais[tipo] = dadosGerais[tipo].filter(item => item.id != id);
+    renderizarTudo();
+    persistirDados();
+}
+
+// ==========================================
+// BACKUP & RESTAURAÇÃO JSON
+// ==========================================
+function exportarBackup() {
+    const jsonStr = JSON.stringify(dadosGerais, null, 2);
+    const blob = new Blob([jsonStr], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `backup_painel_${new Date().toISOString().slice(0,10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+function importarBackup(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        try {
+            const importado = JSON.parse(e.target.result);
+            if (!importado || typeof importado !== 'object') throw new Error('Arquivo JSON inválido.');
+            if (confirm('Deseja restaurar este backup? Os dados atuais serão substituídos.')) {
+                dadosGerais.notas = Array.isArray(importado.notas) ? importado.notas : [];
+                dadosGerais.tarefas = Array.isArray(importado.tarefas) ? importado.tarefas : [];
+                dadosGerais.despesas = Array.isArray(importado.despesas) ? importado.despesas : [];
+                renderizarTudo();
+                persistirDados();
+                alert('Backup restaurado com sucesso!');
+            }
+        } catch (err) {
+            alert('Erro ao restaurar backup: ' + err.message);
+        }
+    };
+    reader.readAsText(file);
+    event.target.value = '';
+}
+</script>
 </body>
 </html>
